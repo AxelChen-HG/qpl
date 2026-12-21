@@ -20,6 +20,7 @@
 // core-iaa
 #include "hw_aecs_api.h"
 #include "hw_descriptors_api.h"
+#include "qpl/c_api/defs.h"
 
 namespace qpl::ml::compression {
 template <>
@@ -203,6 +204,8 @@ public:
 
     inline auto set_is_gen1_hw(bool is_gen1) noexcept -> inflate_state&;
 
+    inline auto numa_id(int32_t value) noexcept -> inflate_state&;
+
     [[nodiscard]] inline auto is_first() const noexcept -> bool;
 
     [[nodiscard]] inline auto is_last() const noexcept -> bool;
@@ -214,6 +217,8 @@ public:
     [[nodiscard]] inline auto get_output_data() const noexcept -> uint8_t*;
 
     [[nodiscard]] inline auto get_crc() const noexcept -> uint32_t;
+
+    [[nodiscard]] inline auto numa_id() const noexcept -> int32_t;
 
     template <inflate_mode_t mode>
     [[nodiscard]] inline auto build_descriptor() noexcept -> hw_descriptor*;
@@ -249,6 +254,7 @@ private:
     bool                                   is_gen1_hw_        = true;
     bool                                   is_dictionary_set  = false;
     qpl_dictionary*                        dictionary_ptr     = nullptr;
+    int32_t                                numa_id_           = QPL_DEVICE_NUMA_ID_SOCKET;
 
     struct {
         uint8_t* next_out  = nullptr;
@@ -522,6 +528,15 @@ inline auto inflate_state<execution_path_t::hardware>::dictionary(qpl_dictionary
 
 [[nodiscard]] inline auto inflate_state<execution_path_t::hardware>::get_crc() const noexcept -> uint32_t {
     return inflate_state_.crc;
+}
+
+inline auto inflate_state<execution_path_t::hardware>::numa_id(int32_t value) noexcept -> inflate_state& {
+    numa_id_ = value;
+    return *this;
+}
+
+[[nodiscard]] inline auto inflate_state<execution_path_t::hardware>::numa_id() const noexcept -> int32_t {
+    return numa_id_;
 }
 
 /**

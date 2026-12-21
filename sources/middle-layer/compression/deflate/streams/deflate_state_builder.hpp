@@ -200,6 +200,8 @@ public:
 
     inline auto long_match_hint(bool value) noexcept -> common_type&;
 
+    inline auto numa_id(int32_t value) noexcept -> common_type&;
+
     inline auto start_new_block(bool value) noexcept -> common_type&;
 
     inline auto load_current_position(uint32_t total_bytes_written) noexcept -> common_type&;
@@ -245,6 +247,11 @@ inline auto deflate_state_builder<execution_path_t::hardware>::compression_level
 inline auto deflate_state_builder<execution_path_t::hardware>::long_match_hint(bool value) noexcept -> common_type& {
     // The hint is gen3-only; it is applied when written to the descriptor.
     state_.meta_data_->long_match_hint = value;
+    return *this;
+}
+
+inline auto deflate_state_builder<execution_path_t::hardware>::numa_id(int32_t value) noexcept -> common_type& {
+    state_.numa_id_ = value;
     return *this;
 }
 

@@ -18,6 +18,7 @@
 #include "hw_definitions.h"
 #include "hw_descriptors_api.h"
 #include "hw_iaa_flags.h"
+#include "qpl/c_api/defs.h"
 
 namespace qpl::ml::compression {
 
@@ -52,6 +53,8 @@ public:
 
     static constexpr auto execution_path = execution_path_t::hardware;
 
+    [[nodiscard]] inline auto numa_id() const noexcept -> int32_t;
+
 protected:
     inline auto allocate_verification_state() noexcept -> void;
 
@@ -80,6 +83,7 @@ private:
             qpl_none_completed;         /**< Steps that are completed and to be skipped in resubmitted
                                                                                             jobs in case of QPL_STS_QUEUES_ARE_BUSY_ERR */
     uint32_t prev_written_indexes = 0U; // todo align with SW
+    int32_t  numa_id_             = QPL_DEVICE_NUMA_ID_SOCKET;
 
     /**
      * @brief Meta data for deflate.
@@ -159,6 +163,10 @@ inline auto deflate_state<execution_path_t::hardware>::crc() const noexcept -> u
     if (!actual_aecs) { return 0U; }
 
     return actual_aecs->crc;
+}
+
+inline auto deflate_state<execution_path_t::hardware>::numa_id() const noexcept -> int32_t {
+    return numa_id_;
 }
 
 } // namespace qpl::ml::compression

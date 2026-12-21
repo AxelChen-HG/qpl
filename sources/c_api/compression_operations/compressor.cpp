@@ -136,6 +136,8 @@ uint32_t perform_compression(qpl_job* const job_ptr) noexcept {
         // so no need to save the status.
         if (qpl::ml::execution_path_t::hardware == path) { builder.multidescriptor_status(job_ptr); }
 
+        if constexpr (qpl::ml::execution_path_t::hardware == path) { builder.numa_id(job_ptr->numa_id); }
+
         builder.output(job_ptr->next_out_ptr, job_ptr->available_out)
                 .compression_level(static_cast<compression_level_t>(job_ptr->level))
                 .long_match_hint(job_ptr->flags & QPL_FLAG_LONG_MATCH_HINT)

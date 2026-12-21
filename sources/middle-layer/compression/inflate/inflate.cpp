@@ -288,7 +288,7 @@ static inline auto own_inflate(inflate_state<execution_path_t::hardware>& decomp
     auto completion_record = decompression_state.handler();
 
     auto result = util::process_descriptor<decompression_operation_result_t, util::execution_mode_t::sync>(
-            descriptor, completion_record);
+            descriptor, completion_record, decompression_state.numa_id());
 
     if (result.status_code_ == status_list::ok) { result.completed_bytes_ = decompression_state.get_input_size(); }
 

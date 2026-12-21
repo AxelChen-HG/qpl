@@ -141,7 +141,8 @@ uint32_t perform_decompress(qpl_job* const job_ptr) noexcept {
         }
 
         if constexpr (qpl::ml::execution_path_t::hardware == path) {
-            state.set_is_gen1_hw(!qpl::ml::util::are_iaa_gen_2_min_capabilities_present());
+            state.numa_id(job_ptr->numa_id)
+                    .set_is_gen1_hw(!qpl::ml::util::are_iaa_gen_2_min_capabilities_present());
         }
 
         if (job::is_dictionary(job_ptr)) {

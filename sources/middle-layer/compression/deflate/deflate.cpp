@@ -125,7 +125,7 @@ auto deflate<execution_path_t::hardware, deflate_mode_t::deflate_no_headers>(
     set_long_match_hint(state.compress_descriptor_, state.meta_data_->long_match_hint);
 
     result = util::process_descriptor<compression_operation_result_t, util::execution_mode_t::sync>(
-            state.compress_descriptor_, state.completion_record_);
+            state.compress_descriptor_, state.completion_record_, state.numa_id_);
 
     if (result.status_code_ == status_list::ok) {
         result.completed_bytes_ = size;
@@ -291,7 +291,7 @@ auto deflate<execution_path_t::hardware, deflate_mode_t::deflate_default>(
 
                 // The 1st pass will generate Huffman table and deflate header
                 result = util::process_descriptor<compression_operation_result_t, util::execution_mode_t::sync>(
-                        state.collect_statistic_descriptor_, state.completion_record_);
+                        state.collect_statistic_descriptor_, state.completion_record_, state.numa_id_);
 
                 if (result.status_code_) { return result; }
 
@@ -317,7 +317,7 @@ auto deflate<execution_path_t::hardware, deflate_mode_t::deflate_default>(
                 set_long_match_hint(state.collect_statistic_descriptor_, state.meta_data_->long_match_hint);
 
                 result = util::process_descriptor<compression_operation_result_t, util::execution_mode_t::sync>(
-                        state.collect_statistic_descriptor_, state.completion_record_);
+                        state.collect_statistic_descriptor_, state.completion_record_, state.numa_id_);
 
                 if (result.status_code_) { return result; }
 
@@ -402,7 +402,7 @@ auto deflate<execution_path_t::hardware, deflate_mode_t::deflate_default>(
     // Submit compression descriptor if previous submission(s) fail to submit successfully
     if (state.multi_desc_status == qpl_none_completed || state.multi_desc_status == qpl_stats_collect_completed) {
         result = util::process_descriptor<compression_operation_result_t, util::execution_mode_t::sync>(
-                state.compress_descriptor_, state.completion_record_);
+                state.compress_descriptor_, state.completion_record_, state.numa_id_);
 
         if (result.status_code_ == status_list::destination_is_short_error) {
             // There can't be multiple stored blocks while indexing
@@ -460,7 +460,7 @@ auto deflate<execution_path_t::hardware, deflate_mode_t::deflate_default>(
         if (state.is_last_chunk()) { hw_iaa_descriptor_inflate_set_flush(state.verify_descriptor_); }
 
         auto verify_result = util::process_descriptor<verification_pass_result_t, util::execution_mode_t::sync>(
-                state.verify_descriptor_, state.completion_record_);
+                state.verify_descriptor_, state.completion_record_, state.numa_id_);
 
         if (verify_result.status_code_ ||
             (state.is_last_chunk() && verify_result.checksums_.crc32_ != result.checksums_.crc32_)) {
